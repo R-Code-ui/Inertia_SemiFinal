@@ -27,8 +27,36 @@ class StudentController extends Controller
 
         Student::create($validated);
 
-        return redirect() 
+        return redirect()
         ->route('students.index')->with('success', 'Student added successfully!');
+    }
+
+    public function edit(Student $student)
+    {
+        return Inertia::render('Students/Edit', [
+            'student' => $student,
+        ]);
+    }
+
+    public function update(Request $request, Student $student)
+    {
+        $validated = $request->validate([
+            'student_no' => ['required','string','max:8','unique:students,student_no,' . $student->id],
+            'first_name' => ['required', 'string', 'max:100'],
+            'last_name' => ['required', 'string', 'max:100'],
+            'email' => ['required','string','max:255','unique:students,email,' . $student->id],
+        ]);
+
+        $student->update($validated);
+
+        return redirect()->route('students.index')->with('success', 'Student Updated successfully!');
+    }
+
+    public function destroy(Student $student)
+    {
+        $student->delete();
+
+        return redirect()->route('students.index')->with('success', 'Student deleted successfully');
     }
 
 }
